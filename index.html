@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>赛博朋克·人才盘点系统 | 九宫格·赛马·AI智询</title>
+    <!-- ECharts & html2canvas & jsPDF CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Share Tech Mono', 'Courier New', 'Fira Code', monospace;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+            padding: 20px;
+            color: #0ff;
+        }
+
+        /* 赛博朋克 霓虹滚动边框 */
+        .cyber-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 导航栏 全息投影效果 */
+        .nav-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 28px;
+            background: rgba(0, 20, 40, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 12px 24px;
+            border: 1px solid #0ff;
+            box-shadow: 0 0 12px #0ff3, inset 0 0 6px #0ff3;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1.5px solid #0ff;
+            color: #0ff;
+            padding: 8px 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.25s;
+            font-size: 1rem;
+            text-transform: uppercase;
+            box-shadow: 0 0 4px #0ff;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 20px #0ff;
+            text-shadow: none;
+            border-color: #fff;
+        }
+        /* 卡片模块 */
+        .module-card {
+            background: rgba(10, 20, 30, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid #0ff;
+            box-shadow: 0 8px 28px rgba(0, 255, 255, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+            padding: 24px 20px;
+            margin-bottom: 32px;
+            transition: all 0.2s;
+        }
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            border-left: 6px solid #f0f;
+            padding-left: 20px;
+            margin-bottom: 24px;
+            text-shadow: 0 0 5px #f0f;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .glow-text {
+            color: #0ff;
+            text-shadow: 0 0 3px #0ff;
+        }
+        /* 九宫格布局 */
+        .nine-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: #0a1a2a;
+            border: 2px solid #0ff;
+            border-radius: 28px;
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+        }
+        .grid-cell {
+            background: #07121ecc;
+            border: 1px solid #0ff5;
+            padding: 12px 8px;
+            overflow-y: auto;
+            transition: 0.1s;
+        }
+        .grid-cell:hover {
+            background: #0a2a3f;
+            box-shadow: inset 0 0 12px #0ff;
+        }
+        .cell-header {
+            font-weight: bold;
+            font-size: 0.8rem;
+            background: #0ff2;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            padding: 4px 0;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            color: #0ff;
+        }
+        .employee-tag {
+            background: #0a1a2f;
+            margin: 6px 0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border-left: 3px solid #0ff;
+            font-weight: 500;
+            transition: 0.1s;
+            color: #bbf;
+        }
+        .employee-tag:hover {
+            background: #0ff3;
+            color: #000;
+            transform: translateX(6px);
+            border-left-color: #f0f;
+        }
+        /* 对比区 */
+        .compare-badge {
+            background: #03101a;
+            border: 1px solid #f0f;
+            border-radius: 40px;
+            padding: 5px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin: 5px 10px 5px 0;
+        }
+        button {
+            background: #0ff1;
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 12px #0ff;
+        }
+        .sec-btn {
+            border-color: #f0f;
+            color: #f0f;
+        }
+        .sec-btn:hover {
+            background: #f0f;
+            color: #000;
+            box-shadow: 0 0 12px #f0f;
+        }
+        input, select {
+            background: #04121f;
+            border: 1px solid #0ff;
+            border-radius: 40px;
+            padding: 8px 18px;
+            color: #0ff;
+            font-size: 0.85rem;
+        }
+        .api-input {
+            width: 240px;
+        }
+        .radar-box, .bar-box {
+            height: 320px;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #cfecff;
+        }
+        th, td {
+            border-bottom: 1px solid #0ff6;
+            padding: 10px 6px;
+            text-align: left;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        .profile-search {
+            background: #02101c;
+            border-radius: 60px;
+            padding: 5px 15px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #0ff8;
+            margin-top: 40px;
+            border-top: 1px dashed #0ff;
+            padding-top: 20px;
+        }
+        @media (max-width: 800px) {
+            .nav-btn { padding: 6px 16px; font-size: 0.7rem;}
+            .card-title { font-size: 1.3rem;}
+        }
+        /* 隐藏模块 */
+        .module {
+            display: none;
+        }
+        .module.active-module {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="cyber-container">
+    <!-- 导航栏 赛博朋克 -->
+    <div class="nav-bar">
+        <button class="nav-btn active" data-module="nineModule">🌀 九宫格·矩阵</button>
+        <button class="nav-btn" data-module="raceModule">⚡ 人才赛马·对比</button>
+        <button class="nav-btn" data-module="statsModule">📡 全局统计·画像</button>
+        <button class="nav-btn" data-module="aiModule">🤖 AI 神经智询</button>
+    </div>
+
+    <!-- ========================= 模块1：九宫格 ========================= -->
+    <div id="nineModule" class="module active-module">
+        <div class="module-card">
+            <div class="card-title">
+                <span>🎯 绩效·潜力 九宫格 [ 核心人才盘 ]</span>
+                <span style="font-size:0.8rem;">⚡ 高潜高绩效 = 明星战将</span>
+            </div>
+            <div style="font-size:0.7rem; margin-bottom:12px;">🔻 纵轴: 绩效综合(高/中/低) &nbsp;|&nbsp; 横轴: 潜力总分(高≥6.1, 中3.1~6, 低≤3)</div>
+            <div id="nineGridContainer" class="nine-grid"></div>
+            <div class="flex-row" style="justify-content: space-between; margin-top: 20px;">
+                <div><span style="background:#0ff2; padding:2px 12px;">🟢 高绩效 █</span> <span style="background:#f0f2; padding:2px 12px;">🟣 高潜力 █</span></div>
+                <div><span class="glow-text">点击姓名可查看深度画像(在统计模块)</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= 模块2：人才赛马 ========================= -->
+    <div id="raceModule" class="module">
+        <div class="module-card">
+            <div class="card-title">
+                🐎 赛博赛马场 · 多维能力对决
+                <div><button id="clearRaceBtn" class="sec-btn">🗑️ 清空赛场</button></div>
+            </div>
+            <div class="flex-row" style="justify-content: space-between;">
+                <select id="raceSelect" style="width:240px;"></select>
+                <button id="addToRaceBtn">➕ 加入对比(最多5人)</button>
+                <button id="genPdfReportBtn" style="background:#0ff2;">📄 生成赛博报告(PDF)</button>
+            </div>
+            <div id="raceBadges" style="min-height: 70px; margin: 18px 0; background: #021018; border-radius: 48px; padding: 12px;"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div><div id="raceRadar" class="radar-box"></div></div>
+                <div><div id="raceBar" class="bar-box"></div></div>
+            </div>
+            <div style="overflow-x: auto; margin-top: 20px;">
+                <table id="raceTable">
+                    <thead><tr><th>姓名</th><th>部门</th><th>绩效等级</th><th>潜力总分</th><th>业务力</th><th>领导力</th><th>战略思维</th><th>创新力</th><th>抗压力</th><th>意愿</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= 模块3：全局统计 + 个人画像(带姓名查找) ========================= -->
+    <div id="statsModule" class="module">
+        <div class="module-card">
+            <div class="card-title">📊 组织全息扫描 & 个人深度画像</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div><div id="deptChart" style="height: 220px;"></div><div id="potChart" style="height: 180px; margin-top: 12px;"></div></div>
+                <div>
+                    <div class="profile-search">
+                        <span>🔍 人才查找: </span>
+                        <input type="text" id="searchNameInput" placeholder="输入姓名 (如: 张伟, 赵明)" style="flex:1;">
+                        <button id="searchProfileBtn">✨ 加载画像</button>
+                    </div>
+                    <div id="profileDetail" style="background: #041826; border-radius: 28px; padding: 16px; margin-top: 16px;">
+                        <div id="profileCard">⚡ 等待输入姓名并点击搜索，展示能力全息图</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                <div><div id="personalRadar" style="height: 240px;"></div></div>
+                <div><div id="personalTrend" style="height: 240px;"></div></div>
+            </div>
+            <div style="margin-top: 12px; font-size:0.75rem; text-align:center;">※ 输入姓名点击搜索后展示个人雷达&近三年绩效趋势</div>
+        </div>
+    </div>
+
+    <!-- ========================= 模块4：AI 智询 (DeepSeek API) ========================= -->
+    <div id="aiModule" class="module">
+        <div class="module-card">
+            <div class="card-title">
+                🧠 DEEPSEEK 神经中枢
+                <div><input type="text" id="deepseekApiKey" class="api-input" placeholder="输入 DeepSeek API Key" style="width:260px;"></div>
+            </div>
+            <div class="flex-row">
+                <input type="text" id="aiPrompt" placeholder="例如：找出战略思维>8且发展意愿强的经理" style="flex:2;">
+                <button id="sendAiBtn">⚡ 发送指令</button>
+                <button id="localDemoBtn" class="sec-btn">🔍 本地智能匹配</button>
+            </div>
+            <div id="aiAnswerBox" style="background:#02101c; border-radius: 32px; padding: 20px; margin-top: 20px; border:1px solid #0ff; min-height: 100px; font-family: monospace;">
+                💡 输入API Key即可唤醒DeepSeek大模型，若无Key则使用本地智能检索。
+            </div>
+        </div>
+    </div>
+
+    <footer>⚡ CYBER TALENT MATRIX | 数据驱动 · 赛博朋克人才决策引擎</footer>
+</div>
+
+<script>
+    // ========== 基于原始Excel数据构建人才库 ==========
+    const rawData = [
+        {id:1,name:"张伟",dept:"综合管理部",age:45,edu:"硕士",seniority:10,tenure:4,perf23:"A",perf24:"S",perf25:"S",kpi:0.98,business:9.6,leadership:9,strategy:6.4,innovation:5.6,stress:9.4,advantage:"资源协调强、执行高效",disadvantage:"战略规划不足",willing:"强"},
+        {id:2,name:"李芳",dept:"财务管理部",age:38,edu:"本科",seniority:8,tenure:3,perf23:"B",perf24:"A",perf25:"A",kpi:0.92,business:8.4,leadership:7.6,strategy:6,innovation:5,stress:8,advantage:"成本控制精准",disadvantage:"创新思维弱",willing:"中"},
+        {id:3,name:"王强",dept:"运营管理部",age:42,edu:"硕士",seniority:12,tenure:5,perf23:"S",perf24:"S",perf25:"A",kpi:0.95,business:9.8,leadership:8.4,strategy:9,innovation:7.6,stress:9.2,advantage:"客户满意度高",disadvantage:"团队培养不足",willing:"强"},
+        {id:4,name:"陈丽",dept:"品质管理部",age:32,edu:"本科",seniority:5,tenure:2,perf23:"A",perf24:"B",perf25:"B",kpi:0.85,business:7.6,leadership:7,strategy:5.4,innovation:4,stress:7.8,advantage:"流程执行严格",disadvantage:"缺乏主动性",willing:"弱"},
+        {id:5,name:"赵明",dept:"市场拓展部",age:48,edu:"MBA",seniority:15,tenure:6,perf23:"S",perf24:"S",perf25:"S",kpi:1,business:9.4,leadership:9.6,strategy:9.8,innovation:9,stress:9.8,advantage:"战略眼光卓越",disadvantage:"授权能力需提升",willing:"强"},
+        {id:6,name:"周婷",dept:"信息技术部",age:35,edu:"硕士",seniority:7,tenure:4,perf23:"A",perf24:"A",perf25:"B",kpi:0.89,business:9,leadership:7.8,strategy:8,innovation:8.4,stress:8.2,advantage:"技术方案创新",disadvantage:"跨部门沟通不足",willing:"中"},
+        {id:7,name:"刘洋",dept:"人力资源部",age:40,edu:"本科",seniority:9,tenure:3,perf23:"B",perf24:"B",perf25:"A",kpi:0.9,business:8,leadership:8.2,strategy:7,innovation:6,stress:8.4,advantage:"员工关系处理佳",disadvantage:"数据分析能力弱",willing:"中"},
+        {id:8,name:"徐磊",dept:"法务合规部",age:29,edu:"硕士",seniority:3,tenure:1,perf23:"B",perf24:"C",perf25:"B",kpi:0.78,business:7,leadership:6,strategy:5,innovation:4.4,stress:7.6,advantage:"法律风险敏感",disadvantage:"业务理解浅",willing:"弱"},
+        {id:9,name:"孙莉",dept:"客户服务部",age:36,edu:"本科",seniority:6,tenure:2,perf23:"A",perf24:"A",perf25:"A",kpi:0.94,business:8.6,leadership:8,strategy:6.6,innovation:6.2,stress:8.8,advantage:"客诉高效",disadvantage:"流程优化弱",willing:"中"},
+        {id:10,name:"黄斌",dept:"工程管理部",age:41,edu:"本科",seniority:11,tenure:4,perf23:"B",perf24:"B",perf25:"B",kpi:0.83,business:7.8,leadership:7.2,strategy:5.6,innovation:4.8,stress:8,advantage:"设备维护经验丰富",disadvantage:"新技术学习慢",willing:"弱"},
+        {id:11,name:"吴敏",dept:"品牌公关部",age:37,edu:"硕士",seniority:8,tenure:3,perf23:"A",perf24:"S",perf25:"A",kpi:0.96,business:9.2,leadership:8.6,strategy:8.2,innovation:8,stress:9,advantage:"舆情应对出色",disadvantage:"预算控制弱",willing:"强"},
+        {id:12,name:"马超",dept:"安全管理部",age:33,edu:"本科",seniority:4,tenure:1,perf23:"C",perf24:"B",perf25:"B",kpi:0.8,business:6.4,leadership:6,strategy:5.2,innovation:4.2,stress:7.4,advantage:"风险排查细致",disadvantage:"应急经验不足",willing:"弱"},
+        {id:13,name:"周浩",dept:"市场拓展部",age:39,edu:"本科",seniority:7,tenure:3,perf23:"A",perf24:"A",perf25:"A",kpi:0.93,business:8.8,leadership:8.2,strategy:7.4,innovation:7,stress:8.6,advantage:"商务谈判强",disadvantage:"数据分析深度不足",willing:"中"},
+        {id:14,name:"林静",dept:"财务管理部",age:31,edu:"硕士",seniority:4,tenure:2,perf23:"B",perf24:"A",perf25:"A",kpi:0.88,business:7.4,leadership:6.8,strategy:6.2,innovation:5.8,stress:7.8,advantage:"报表编制高效",disadvantage:"税务筹划弱",willing:"中"},
+        {id:15,name:"郑涛",dept:"运营管理部",age:28,edu:"本科",seniority:2,tenure:1,perf23:"C",perf24:"B",perf25:"B",kpi:0.76,business:6,leadership:5.6,strategy:4.6,innovation:4,stress:7,advantage:"执行速度快",disadvantage:"缺乏全局观",willing:"弱"},
+        {id:16,name:"方芳",dept:"信息技术部",age:34,edu:"硕士",seniority:6,tenure:2,perf23:"A",perf24:"B",perf25:"A",kpi:0.91,business:8.2,leadership:7.4,strategy:7.2,innovation:7.6,stress:8,advantage:"系统优化",disadvantage:"需求理解偏差",willing:"中"},
+        {id:17,name:"胡军",dept:"人力资源部",age:43,edu:"本科",seniority:10,tenure:5,perf23:"S",perf24:"A",perf25:"S",kpi:0.97,business:9.4,leadership:9,strategy:8.4,innovation:7.8,stress:9.2,advantage:"人才甄选精准",disadvantage:"留存策略不足",willing:"强"},
+        {id:18,name:"程琳",dept:"品质管理部",age:44,edu:"本科",seniority:13,tenure:6,perf23:"B",perf24:"B",perf25:"B",kpi:0.84,business:7.2,leadership:6.6,strategy:5.8,innovation:5.4,stress:7.6,advantage:"质量执行严格",disadvantage:"改进建议少",willing:"弱"},
+        {id:19,name:"陆峰",dept:"客户服务部",age:30,edu:"本科",seniority:3,tenure:1,perf23:"B",perf24:"C",perf25:"B",kpi:0.79,business:6.2,leadership:5.8,strategy:4.8,innovation:4.2,stress:7.2,advantage:"服务态度友好",disadvantage:"复杂问题处理慢",willing:"弱"},
+        {id:20,name:"韩梅",dept:"工程管理部",age:46,edu:"本科",seniority:14,tenure:7,perf23:"A",perf24:"A",perf25:"B",kpi:0.87,business:8,leadership:7.6,strategy:6.4,innovation:5.6,stress:8.2,advantage:"项目管理经验",disadvantage:"成本超支",willing:"中"},
+        {id:21,name:"唐勇",dept:"品牌公关部",age:37,edu:"本科",seniority:5,tenure:2,perf23:"B",perf24:"B",perf25:"A",kpi:0.82,business:6.8,leadership:6.2,strategy:5.6,innovation:5.2,stress:7.4,advantage:"媒体资源丰富",disadvantage:"创意策划弱",willing:"中"},
+        {id:22,name:"宋佳",dept:"安全管理部",age:40,edu:"硕士",seniority:9,tenure:4,perf23:"A",perf24:"A",perf25:"A",kpi:0.93,business:8.6,leadership:8,strategy:6.8,innovation:6.4,stress:8.4,advantage:"安全培训体系",disadvantage:"技术防护不足",willing:"中"},
+        {id:23,name:"谢辉",dept:"市场拓展部",age:29,edu:"本科",seniority:2,tenure:1,perf23:"C",perf24:"B",perf25:"C",kpi:0.75,business:5.8,leadership:5.4,strategy:4.4,innovation:4,stress:6.8,advantage:"客户拜访积极",disadvantage:"合同把控弱",willing:"弱"},
+        {id:24,name:"高飞",dept:"财务管理部",age:39,edu:"硕士",seniority:8,tenure:3,perf23:"A",perf24:"S",perf25:"A",kpi:0.96,business:9,leadership:8.4,strategy:8,innovation:7.2,stress:8.8,advantage:"预算编制严谨",disadvantage:"业财融合弱",willing:"强"},
+        {id:25,name:"丁宁",dept:"运营管理部",age:35,edu:"本科",seniority:6,tenure:2,perf23:"B",perf24:"A",perf25:"A",kpi:0.89,business:8.2,leadership:7.8,strategy:6.6,innovation:6,stress:8,advantage:"流程优化突出",disadvantage:"跨区域协作不足",willing:"中"},
+        {id:26,name:"吕娜",dept:"客户服务部",age:31,edu:"本科",seniority:4,tenure:2,perf23:"B",perf24:"B",perf25:"C",kpi:0.77,business:6.6,leadership:6,strategy:5,innovation:4.6,stress:7,advantage:"投诉响应及时",disadvantage:"创新意识弱",willing:"弱"}
+    ];
+
+    function gradeToScore(g){ const map={S:9,A:6,B:3,C:1}; return map[g]||3; }
+    const employees = rawData.map(e => {
+        const avgPerf = (gradeToScore(e.perf23)+gradeToScore(e.perf24)+gradeToScore(e.perf25))/3;
+        let perfLevel = avgPerf>=7 ? "高" : (avgPerf>=4 ? "中" : "低");
+        const potScore = (e.business+e.leadership+e.strategy+e.innovation+e.stress)/5;
+        let potLevel = potScore>=6.1 ? "高" : (potScore>=3.1 ? "中" : "低");
+        return {...e, perfAvg:avgPerf, perfLevel, potentialScore:potScore, potLevel};
+    });
+
+    // 全局辅助
+    function findEmpByName(name){ return employees.find(e=>e.name === name); }
+
+    // 九宫格渲染
+    function renderNineGrid(){
+        const groups = {高:{高:[],中:[],低:[]},中:{高:[],中:[],低:[]},低:{高:[],中:[],低:[]}};
+        employees.forEach(emp=>{ groups[emp.perfLevel][emp.potLevel].push(emp); });
+        const orderPerf=["高","中","低"], orderPot=["高","中","低"];
+        const container = document.getElementById("nineGridContainer");
+        container.innerHTML="";
+        for(let i=0;i<3;i++){
+            for(let j=0;j<3;j++){
+                const perfKey=orderPerf[i], potKey=orderPot[j];
+                const list = groups[perfKey][potKey];
+                const cell = document.createElement("div"); cell.className="grid-cell";
+                const header = document.createElement("div"); header.className="cell-header";
+                header.innerText = `绩效${perfKey} · 潜力${potKey}`;
+                cell.appendChild(header);
+                list.forEach(emp=>{
+                    const tag = document.createElement("div"); tag.className="employee-tag";
+                    tag.innerText = `${emp.name} (${emp.dept.slice(0,4)})`;
+                    tag.onclick = (e) => { e.stopPropagation(); switchToProfile(emp.name); };
+                    cell.appendChild(tag);
+                });
+                container.appendChild(cell);
+            }
+        }
+    }
+
+    // 跳转并搜索个人画像
+    function switchToProfile(name){
+        document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.remove('active'));
+        document.querySelectorAll('.module').forEach(mod=>mod.classList.remove('active-module'));
+        document.getElementById('statsModule').classList.add('active-module');
+        document.querySelector('[data-module="statsModule"]').classList.add('active');
+        document.getElementById('searchNameInput').value = name;
+        loadProfileByName(name);
+    }
+
+    function loadProfileByName(name){
+        const emp = employees.find(e=>e.name===name);
+        if(!emp){ document.getElementById("profileCard").innerHTML = "❌ 未找到该人才，请检查姓名"; return; }
+        document.getElementById("profileCard").innerHTML = `
+            <strong style="color:#0ff;">${emp.name}</strong> | ${emp.dept} | ${emp.position||'中层经理'}<br>
+            🧬 年龄 ${emp.age} | 司龄 ${emp.seniority}年 | 学历 ${emp.edu}<br>
+            📈 绩效综合: ${emp.perfLevel} (均分${emp.perfAvg.toFixed(1)}) &nbsp;| 潜力分: ${emp.potentialScore.toFixed(1)} (${emp.potLevel})<br>
+            💎 优势: ${emp.advantage} &nbsp;⚠️ 劣势: ${emp.disadvantage}<br>
+            🚀 发展意愿: ${emp.willing} &nbsp;KPI达成: ${(emp.kpi*100).toFixed(0)}%
+        `;
+        const radarChart = echarts.init(document.getElementById("personalRadar"));
+        radarChart.setOption({ radar:{ indicator:[{name:"业务能力"},{name:"领导力"},{name:"战略思维"},{name:"创新能力"},{name:"抗压能力"}], shape:'circle' },
+            series:[{ type:'radar', data:[{ value:[emp.business,emp.leadership,emp.strategy,emp.innovation,emp.stress], name:emp.name }] }] });
+        const trend = echarts.init(document.getElementById("personalTrend"));
+        trend.setOption({ xAxis:{ data:['2023','2024','2025'] }, yAxis:{ name:'绩效分' }, series:[{ type:'line', data:[gradeToScore(emp.perf23),gradeToScore(emp.perf24),gradeToScore(emp.perf25)], lineStyle:{color:'#f0f'} }] });
+    }
+
+    // 统计图表
+    function renderGlobalStats(){
+        const deptCnt={}; employees.forEach(e=>deptCnt[e.dept]=(deptCnt[e.dept]||0)+1);
+        const potCnt={高:0,中:0,低:0}; employees.forEach(e=>potCnt[e.potLevel]++);
+        echarts.init(document.getElementById("deptChart")).setOption({ tooltip:{}, xAxis:{ data:Object.keys(deptCnt), axisLabel:{rotate:30} }, yAxis:{}, series:[{ type:'bar', data:Object.values(deptCnt), itemStyle:{color:'#0ff'} }] });
+        echarts.init(document.getElementById("potChart")).setOption({ tooltip:{}, series:[{ type:'pie', radius:'55%', data:[{name:'高潜',value:potCnt.高},{name:'中潜',value:potCnt.中},{name:'低潜',value:potCnt.低}], label:{color:'#0ff'} }] });
+    }
+
+    // 赛马全局变量
+    let raceHorses = [];
+    function updateRaceUI(){
+        const badgesDiv = document.getElementById("raceBadges");
+        badgesDiv.innerHTML = raceHorses.map(emp=>`<div class="compare-badge">🏁 ${emp.name} <button class="removeRace" data-id="${emp.id}" style="background:transparent; border:none; color:#f0f;">✖</button></div>`).join('');
+        document.querySelectorAll('.removeRace').forEach(btn=>{
+            btn.onclick=()=>{ raceHorses = raceHorses.filter(h=>h.id != btn.dataset.id); updateRaceUI(); drawRaceCharts(); };
+        });
+        const tbody = document.querySelector("#raceTable tbody");
+        if(raceHorses.length===0) tbody.innerHTML='<tr><td colspan="10">🏆 请从上方添加选手</td></tr>';
+        else{
+            tbody.innerHTML = raceHorses.map(emp=>`<tr><td>${emp.name}</td><td>${emp.dept}</td><td>${emp.perfLevel}</td><td>${emp.potentialScore.toFixed(1)}</td><td>${emp.business}</td><td>${emp.leadership}</td><td>${emp.strategy}</td><td>${emp.innovation}</td><td>${emp.stress}</td><td>${emp.willing}</td></tr>`).join('');
+        }
+        drawRaceCharts();
+    }
+    function drawRaceCharts(){
+        if(raceHorses.length===0) return;
+        const radar = echarts.init(document.getElementById("raceRadar"));
+        radar.setOption({ radar:{ indicator:[{name:"业务能力"},{name:"领导力"},{name:"战略思维"},{name:"创新能力"},{name:"抗压能力"}] }, series:[{ type:'radar', data: raceHorses.map(h=>({ value:[h.business,h.leadership,h.strategy,h.innovation,h.stress], name:h.name })) }] });
+        const bar = echarts.init(document.getElementById("raceBar"));
+        bar.setOption({ xAxis:{ type:'category', data: raceHorses.map(h=>h.name) }, yAxis:{ name:'分数' }, series:[{ type:'bar', name:'潜力总分', data: raceHorses.map(h=>h.potentialScore) },{ type:'bar', name:'绩效均分', data: raceHorses.map(h=>h.perfAvg) }] });
+    }
+    function addToRace(empId){
+        const emp = employees.find(e=>e.id==empId);
+        if(emp && !raceHorses.find(r=>r.id===empId) && raceHorses.length<5) raceHorses.push(emp);
+        updateRaceUI();
+    }
+
+    // DeepSeek AI 调用
+    async function callDeepseek(query){
+        const key = document.getElementById("deepseekApiKey").value.trim();
+        const answerDiv = document.getElementById("aiAnswerBox");
+        if(key){
+            try{
+                const res = await fetch("https://api.deepseek.com/v1/chat/completions", {
+                    method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${key}`},
+                    body:JSON.stringify({ model:"deepseek-chat", messages:[{role:"system",content:"你是HR人才专家，依据数据回答。"},{role:"user",content:`基于以下人才数据(姓名、潜力、绩效、优势)回答: ${JSON.stringify(employees.map(e=>({name:e.name,潜力:e.potentialScore,绩效:e.perfLevel})))}，问题：${query}`}] })
+                });
+                const data = await res.json();
+                answerDiv.innerHTML = `🤖 DeepSeek: ${data.choices?.[0]?.message?.content || "无响应"}`;
+            }catch(e){ answerDiv.innerHTML = `❌ API错误: ${e.message}`; }
+        } else {
+            // 本地简易匹配演示
+            let lower = query.toLowerCase();
+            let filtered = employees;
+            if(lower.includes("战略思维>8")) filtered = employees.filter(e=>e.strategy>8);
+            else if(lower.includes("发展意愿强")) filtered = employees.filter(e=>e.willing==="强");
+            else filtered = employees.slice(0,5);
+            answerDiv.innerHTML = `🔍 本地智能检索: ${filtered.map(e=>e.name).join("、") || "无"} (请填写API Key获取AI深度分析)`;
+        }
+    }
+
+    // 报告生成
+    async function genPdf(){
+        const element = document.querySelector(".cyber-container");
+        const canvas = await html2canvas(element, { scale:2, backgroundColor:"#03050b" });
+        const imgData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF("p","mm","a4");
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = (canvas.height * pdfW)/canvas.width;
+        pdf.addImage(imgData,"PNG",0,0,pdfW,pdfH);
+        pdf.save("Cyber_Talent_Report.pdf");
+    }
+
+    // 导航切换
+    function initNavigation(){
+        document.querySelectorAll(".nav-btn").forEach(btn=>{
+            btn.addEventListener("click",()=>{
+                const modId = btn.getAttribute("data-module");
+                document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                document.querySelectorAll(".module").forEach(mod=>mod.classList.remove("active-module"));
+                document.getElementById(modId).classList.add("active-module");
+                if(modId === "statsModule") renderGlobalStats();
+                if(modId === "raceModule") drawRaceCharts();
+            });
+        });
+    }
+
+    // 填充下拉框
+    function populateSelects(){
+        const raceSelect = document.getElementById("raceSelect");
+        raceSelect.innerHTML = '<option value="">-- 选择人才 --</option>'+employees.map(e=>`<option value="${e.id}">${e.name} - ${e.dept}</option>`).join('');
+        document.getElementById("addToRaceBtn").onclick = () => { if(raceSelect.value) addToRace(parseInt(raceSelect.value)); };
+        document.getElementById("clearRaceBtn").onclick = () => { raceHorses=[]; updateRaceUI(); };
+        document.getElementById("genPdfReportBtn").onclick = genPdf;
+        document.getElementById("searchProfileBtn").onclick = () => { const name = document.getElementById("searchNameInput").value.trim(); if(name) loadProfileByName(name); };
+        document.getElementById("sendAiBtn").onclick = () => { const q = document.getElementById("aiPrompt").value; if(q) callDeepseek(q); };
+        document.getElementById("localDemoBtn").onclick = () => { const q = document.getElementById("aiPrompt").value || "发展意愿强"; callDeepseek(q); };
+    }
+
+    renderNineGrid();
+    renderGlobalStats();
+    populateSelects();
+    updateRaceUI();
+    initNavigation();
+    // 默认展示一个示例个人（可选）
+    loadProfileByName("张伟");
+</script>
+</body>
+</html>
